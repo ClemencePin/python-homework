@@ -14,23 +14,19 @@ from game import DIRECTIONS, Direction, State, Tile, in_scope, is_reverse, step 
 
 
 def safe_moves(state: State, me: int) -> list[Direction]:
+
     directions_possibles = []
-    snake = state.snakes[me]
 
-    for direction in DIRECTIONS:
-        if is_reverse(direction, snake.direction):
-            continue
+    for direction in DIRECTIONS :
+        if not is_reverse(direction, state.snakes[me].direction):
 
-        moves = [s.direction for s in state.snakes]
-        moves[me] = direction
+            moves = [snake.direction for snake in state.snakes]
+            moves[me] = direction
 
-        nouvel_etat = step(state, tuple(moves))
-
-        if nouvel_etat.snakes[me].alive:
-            directions_possibles.append(direction)
+            if step(state, tuple(moves)).snakes[me].alive :
+                directions_possibles.append(direction)
 
     return directions_possibles
-
 
 
 def sure_moves(state: State, me: int) -> list[Direction]:
@@ -54,7 +50,18 @@ def neighbours(state: State, tile: Tile) -> list[tuple[Direction, Tile]]:
 
 def distances(state: State, start: Tile) -> dict[Tile, int]:
     """La distance de `start` à chaque case libre atteignable (parcours en largeur)."""
-    raise NotImplementedError("étape 5")
+    dist = {start : 0}
+    queue = deque([start])
+
+    while len(queue)>0 :
+        tile = queue.popleft()
+        
+        for direction, voisine in neighbours(state,tile) :
+            if voisine not in dist :
+                dist[voisine] = dist[tile] + 1   
+                queue.append(voisine)
+    
+    return dist
 
 
 def first_step(state: State, start: Tile, goal: Tile) -> Direction | None:
