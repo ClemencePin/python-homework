@@ -57,7 +57,7 @@ def is_reverse(a: Direction, b: Direction) -> bool:
     return (a[0] + b[0], a[1] + b[1]) == (0, 0)
 
 
-def place_fruit(seed: int, turn: int, occupied) -> Tile:
+def place_fruit(seed: int, turn: int, occupied) -> Tile :
     """Une case libre, tirée au hasard ; toujours la même pour la même graine et le même tour.
 
     Le hasard est fixé par (seed, turn) : rejouer une partie redonne les mêmes fruits.
