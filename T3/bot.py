@@ -34,7 +34,22 @@ def sure_moves(state: State, me: int) -> list[Direction]:
 
     En solo, ce sont les mêmes que safe_moves.
     """
-    raise NotImplementedError("étape 7")
+    if len(state.snakes) == 1 :
+        return safe_moves(state, me)
+    else:
+        directions_possibles=[]
+        for d in safe_moves(state,me) :
+            x=0
+            for direction in DIRECTIONS :
+                moves = [snake.direction for snake in state.snakes]
+                moves[1-me] = direction
+                moves[me]=d
+                if step(state, tuple(moves)).snakes[me].alive :
+                    x+=1
+            if x==4 :
+                directions_possibles.append(d)
+    return directions_possibles
+    
 
 
 def neighbours(state: State, tile: Tile) -> list[tuple[Direction, Tile]]:
@@ -92,7 +107,9 @@ def move(state: State, me: int) -> Direction:
     # Pour l'instant : tout droit. Étape 4 : une direction de safe_moves.
     # Étape 6 : vers le fruit, par le plus court chemin.
     # Étape 7 : les directions de sure_moves d'abord, celles de safe_moves à défaut.
-    directions_possibles = safe_moves(state, me)
+    directions_possibles = sure_moves(state, me)
+    
+    
     direction = first_step(state, state.snakes[me].head(), state.fruit)
     if direction in directions_possibles:
         return direction
