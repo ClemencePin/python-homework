@@ -14,7 +14,24 @@ from game import DIRECTIONS, Direction, State, Tile, in_scope, is_reverse, step 
 
 
 def safe_moves(state: State, me: int) -> list[Direction]:
-    raise NotImplementedError("étape 4")
+    directions_possibles = []
+    snake = state.snakes[me]
+
+    for direction in DIRECTIONS:
+        if is_reverse(direction, snake.direction):
+            continue
+
+        moves = [s.direction for s in state.snakes]
+        moves[me] = direction
+
+        nouvel_etat = step(state, tuple(moves))
+
+        if nouvel_etat.snakes[me].alive:
+            directions_possibles.append(direction)
+
+    return directions_possibles
+
+
 
 def sure_moves(state: State, me: int) -> list[Direction]:
     """Les directions où mon serpent survit au prochain tour, quoi que fasse l'autre.
@@ -37,6 +54,7 @@ def neighbours(state: State, tile: Tile) -> list[tuple[Direction, Tile]]:
 
 def distances(state: State, start: Tile) -> dict[Tile, int]:
     """La distance de `start` à chaque case libre atteignable (parcours en largeur)."""
+    raise NotImplementedError("étape 5")
 
 
 def first_step(state: State, start: Tile, goal: Tile) -> Direction | None:
@@ -52,3 +70,4 @@ def move(state: State, me: int) -> Direction:
     if directions_possibles != [] :
         return directions_possibles[0]
     return state.snakes[me].direction
+
