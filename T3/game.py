@@ -96,27 +96,76 @@ def winner(state: State) -> int | None:
 # --- à vous ----------------------------------------------------------------------
 
 def step(state: State, moves: tuple[Direction, ...]) -> State :
+    """Joue un tour : `moves[i]` est la direction choisie pour le serpent i."""
+    if len(state.snakes) == 1 :
+        snake = state.snakes[0]
+        direction = moves[0]
+        direction_initiale = snake.direction
+        
+        if is_reverse(direction, direction_initiale) :
+            direction = direction_initiale
+        
+        new_head = next_head(snake, direction)
+        
+        if not in_scope(new_head) or new_head in snake.body :
+            dead = Snake(snake.body, direction, alive=False)
+            return State((dead,), state.fruit, state.seed, state.turn + 1)
+        
+        if new_head == state.fruit :
+            body = snake.body + (new_head,)
+            fruit = place_fruit(state.seed, state.turn + 1, set(body))
+        else:
+            body = snake.body[1:] + (new_head,)
+            fruit = state.fruit
 
-    snake = state.snakes[0]
-    direction = moves[0]
-    direction_initiale = snake.direction
+        moved = Snake(body, direction)
+
+        return State((moved,), fruit, state.seed, state.turn + 1)
+
+    snake1 = state.snakes[0]
+    snake2 = state.snakes[1]
     
-    if is_reverse(direction, direction_initiale) :
-        direction = direction_initiale
+    direction1 = moves[0]
+    direction2 = moves[1]
+
+    if is_reverse(direction1, snake1.direction) :
+        direction1 = snake1.direction
+    if is_reverse(direction2, snake2.direction) :
+        direction2 = snake2.direction
+
+    new_head1 = next_head(snake1, direction1)
+    new_head2 = next_head(snake2, direction2)
+
+    dead1 = (not in_scope(new_head1) or new_head1 in snake1.body or new_head1 in snake2.body)
+    dead2 = (not in_scope(new_head2) or new_head2 in snake2.body or new_head2 in snake1.body)
+
+    if new_head1 == new_head2 :
+        dead1 = True
+        dead2 = True
+
     
-    new_head = next_head(snake, direction)
-    
-    if not in_scope(new_head) or new_head in snake.body :
-        dead = Snake(snake.body, direction, alive=False)
-        return State((dead,), state.fruit, state.seed, state.turn + 1)
-    
-    if new_head == state.fruit :
-        body = snake.body + (new_head,)
-        fruit = place_fruit(state.seed, state.turn + 1, set(body))
-    else:
-        body = snake.body[1:] + (new_head,)
+    if dead1 :
+        body1 = snake1.body
+    elif new_head1 == state.fruit :
+        body1 = snake1.body + (new_head1,)
+    else :
+        body1 = snake1.body[1:] + (new_head1,)
+
+    if dead2 :
+        body2 = snake2.body
+    elif new_head2 == state.fruit :
+        body2 = snake2.body + (new_head2,)
+    else :
+        body2 = snake2.body[1:] + (new_head2,)
+
+
+    if not dead1 and not dead2 and (new_head1 == state.fruit or new_head2 == state.fruit) :
+        fruit = place_fruit(state.seed, state.turn + 1, set(body1) | set(body2))
+    else :
         fruit = state.fruit
 
-    moved = Snake(body, direction)
+    moved1 = Snake(body1, direction1, alive = not dead1)
+    moved2 = Snake(body2, direction2, alive = not dead2)
 
-    return State((moved,), fruit, state.seed, state.turn + 1)
+    return State((moved1,moved2), fruit, state.seed, state.turn + 1)
+
