@@ -2,6 +2,7 @@
 
 import arena
 import bot
+from bot import move , sure_moves, safe_moves
 from game import DOWN, LEFT, RIGHT, UP, Snake, State, X, winner
 
 # --- étape 4 : ne pas mourir tout de suite --------------------------------------
@@ -101,3 +102,17 @@ def test_sure_moves_marche_des_deux_cotes():
 def test_le_bot_bat_hasard():
     end = arena.play([bot, arena.load("hasard")], seed=1)
     assert winner(end) == 0
+
+def test_move_evite_la_tete_contre_tete():
+    """Le fruit est sur la case disputée"""
+    moi = Snake(((4, 7), (5, 7), (6, 7)), RIGHT)
+    autre = Snake(((8, 9), (8, 8), (8, 7)), UP)
+    state = State((moi, autre), fruit=(7,7))
+
+    assert move(state, 0) in (UP, DOWN)
+    
+def test_sure_moves_en_solo_renvoie_safe_moves():
+    serpent = Snake(((2, 10), (3, 10), (4, 10)), RIGHT)
+    state = State((serpent,), fruit=(17, 9))
+
+    assert sure_moves(state, 0) == safe_moves(state, 0) == [UP, DOWN, RIGHT]
