@@ -4,7 +4,7 @@ Binôme : Clémence Pin
          Stanislas Dupont
          Arris Bouzouane
 
-L'arène appelle move(state, me) à chaque tour ; `me` est l'indice de votre
+L'arène appelle move(state, me) à chaque tour ; ⁠ me ⁠ est l'indice de votre
 serpent dans state.snakes. Pas de pygame ici : l'arène joue sans fenêtre.
 """
 
@@ -38,7 +38,7 @@ def sure_moves(state: State, me: int) -> list[Direction]:
 
 
 def neighbours(state: State, tile: Tile) -> list[tuple[Direction, Tile]]:
-    """Les cases libres voisines de `tile`, avec la direction pour y aller."""
+    """Les cases libres voisines de ⁠ tile ⁠, avec la direction pour y aller."""
     obstacles = {t for snake in state.snakes for t in snake.body}
     result = []
     for d in DIRECTIONS:
@@ -49,7 +49,7 @@ def neighbours(state: State, tile: Tile) -> list[tuple[Direction, Tile]]:
 
 
 def distances(state: State, start: Tile) -> dict[Tile, int]:
-    """La distance de `start` à chaque case libre atteignable (parcours en largeur)."""
+    """La distance de ⁠ start ⁠ à chaque case libre atteignable (parcours en largeur)."""
     dist = {start : 0}
     queue = deque([start])
 
@@ -65,8 +65,27 @@ def distances(state: State, start: Tile) -> dict[Tile, int]:
 
 
 def first_step(state: State, start: Tile, goal: Tile) -> Direction | None:
-    """La première direction d'un plus court chemin de `start` à `goal`, ou None."""
-    raise NotImplementedError("étape 6")
+    """La première direction d'un plus court chemin de ⁠ start ⁠ à ⁠ goal ⁠, ou None."""
+    first_dir = {voisine : direction for direction , voisine in neighbours(state,start)}
+    queue = deque([start])
+    deja_vue = {start}
+    if start == goal:
+        return None
+    while queue :
+        tile = queue.popleft()
+        for direction, voisine in neighbours(state,tile) :
+            if voisine in deja_vue :
+                continue
+            deja_vue.add(voisine)
+            if tile == start: #permet de gérer la première itération 
+                first_dir[voisine]=direction
+            else :
+                first_dir[voisine]= first_dir[tile]
+            if voisine == goal :
+                return first_dir[voisine]
+            queue.append(voisine)
+        
+    return None
 
 
 def move(state: State, me: int) -> Direction:
@@ -74,7 +93,9 @@ def move(state: State, me: int) -> Direction:
     # Étape 6 : vers le fruit, par le plus court chemin.
     # Étape 7 : les directions de sure_moves d'abord, celles de safe_moves à défaut.
     directions_possibles = safe_moves(state, me)
+    direction = first_step(state, state.snakes[me].head(), state.fruit)
+    if direction in directions_possibles:
+        return direction
     if directions_possibles != [] :
         return directions_possibles[0]
     return state.snakes[me].direction
-
