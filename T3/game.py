@@ -57,7 +57,7 @@ def is_reverse(a: Direction, b: Direction) -> bool:
     return (a[0] + b[0], a[1] + b[1]) == (0, 0)
 
 
-def place_fruit(seed: int, turn: int, occupied) -> Tile :
+def place_fruit(seed: int, turn: int, occupied) -> Tile:
     """Une case libre, tirée au hasard ; toujours la même pour la même graine et le même tour.
 
     Le hasard est fixé par (seed, turn) : rejouer une partie redonne les mêmes fruits.
@@ -101,6 +101,9 @@ def step(state: State, moves: tuple[Direction, ...]) -> State :
     direction = moves[0]
     direction_initiale = snake.direction
     
+    if is_reverse(direction, direction_initiale) :
+        direction = direction_initiale
+    
     new_head = next_head(snake, direction)
     
     if not in_scope(new_head) or new_head in snake.body :
@@ -117,4 +120,3 @@ def step(state: State, moves: tuple[Direction, ...]) -> State :
     moved = Snake(body, direction)
 
     return State((moved,), fruit, state.seed, state.turn + 1)
-
