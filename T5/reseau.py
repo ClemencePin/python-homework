@@ -20,7 +20,6 @@ a = 1
 b = 1
 c = -1
 
-assert table(fabrique(a, b, c)) == [0, 0, 0, 1]
 
 # Q1 – XOR avec un seul score affine et un seuil (étape 2)
 # Possible ou impossible ? Impossible
@@ -33,3 +32,27 @@ assert table(fabrique(a, b, c)) == [0, 0, 0, 1]
 # On a : (2) + (3) = a + b + 2c > 0    d'où a + b + c > -c
 # Or c <= 0 d'après (1)
 # Donc a + b + c > 0  d'où l'impossibilité de vérifier (4)
+
+
+#Etape 3
+
+class Neurone : 
+    def __init__(self, a : float, b : float, c : float) -> None :
+        self.a = a
+        self.b = b
+        self.c = c
+    
+    def __call__(self, x = float, y = float) -> float :
+        return x * self.a + y * self.b + self.c
+
+
+et = Neurone(a, b, c)
+assert table(et) == [0, 0, 0, 1]
+n = Neurone(2, -1, 1)
+assert n(3, 4) == fabrique(2, -1, 1)(3, 4)
+
+
+
+from collections.abc import Callable
+
+Score = Callable[[float, float], float]
