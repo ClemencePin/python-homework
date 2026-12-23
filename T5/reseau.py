@@ -1,3 +1,6 @@
+from micrograd.engine import Value
+
+
 #Etape 1
 
 def fabrique(a : float, b : float, c : float) -> Score :
@@ -56,3 +59,25 @@ assert n(3, 4) == fabrique(2, -1, 1)(3, 4)
 from collections.abc import Callable
 
 Score = Callable[[float, float], float]
+
+#Etape 4
+
+poids = Value(2)
+produit = poids * 3
+essai = produit - 3
+print(poids.data, produit.data, essai.data)
+
+#grad est initialisé à 0 : c'est lui qui nous 
+#indiquera de combien le score augmente 
+#quand le poids passe de 2 à 3 
+
+print(poids.grad, produit.grad, essai.grad)
+essai.backward()
+print(poids.grad, produit.grad, essai.grad)
+
+print(poids.data, poids.grad)
+
+#dans backward(), le 1 de droite : self.grad = 1.0
+#le mot Python qui fait parcourir les opérations en
+#sens inverse : reversed
+
