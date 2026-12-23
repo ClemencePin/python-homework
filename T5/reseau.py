@@ -41,20 +41,24 @@ c = -1
 
 class Neurone : 
     def __init__(self, a : float, b : float, c : float) -> None :
-        self.a = a
-        self.b = b
-        self.c = c
+        self.a = Value(a)
+        self.b = Value(b)
+        self.c = Value(c)
     
-    def __call__(self, x = float, y = float) -> float :
+    def __call__(self, x = float, y = float) -> Value :
         return x * self.a + y * self.b + self.c
 
+    def parametres(self):
+        return [self.a, self.b, self.c]
+
+def score_et(x, y) :
+    return et(x, y).data
 
 et = Neurone(a, b, c)
-assert table(et) == [0, 0, 0, 1]
+assert table(score_et) == [0, 0, 0, 1]
 n = Neurone(2, -1, 1)
-assert n(3, 4) == fabrique(2, -1, 1)(3, 4)
-
-
+assert n(3, 4).data == fabrique(2, -1, 1)(3, 4)
+assert n(3, 4).data == 3
 
 from collections.abc import Callable
 
@@ -62,22 +66,24 @@ Score = Callable[[float, float], float]
 
 #Etape 4
 
-poids = Value(2)
-produit = poids * 3
-essai = produit - 3
-print(poids.data, produit.data, essai.data)
-
 #grad est initialisé à 0 : c'est lui qui nous 
 #indiquera de combien le score augmente 
 #quand le poids passe de 2 à 3 
 
-print(poids.grad, produit.grad, essai.grad)
-essai.backward()
-print(poids.grad, produit.grad, essai.grad)
-
-print(poids.data, poids.grad)
-
 #dans backward(), le 1 de droite : self.grad = 1.0
 #le mot Python qui fait parcourir les opérations en
 #sens inverse : reversed
+
+score = n(3, 4)
+score.backward()
+
+for i in n.parametres() :
+    print(i.data, i.grad)
+
+# Q2 – Effet du biais sur le score (étape 4.4)
+# Si c augmente de 1, le score augmente de 1
+# Pourquoi cette variation ne dépend-elle ni de x ni de y ?
+# Parce que dans la formule du score, c est additionné donc
+# son gradient vaut toujours 1 quelles que soient les entrées.
+
 
