@@ -1,5 +1,5 @@
 from micrograd.engine import Value
-
+from math import isclose
 
 #Etape 1
 
@@ -45,7 +45,7 @@ class Neurone :
         self.b = Value(b)
         self.c = Value(c)
     
-    def __call__(self, x = float, y = float) -> Value :
+    def __call__(self, x = float | Value, y = float | Value) -> Value :
         return x * self.a + y * self.b + self.c
 
     def parametres(self):
@@ -86,4 +86,28 @@ for i in n.parametres() :
 # Parce que dans la formule du score, c est additionné donc
 # son gradient vaut toujours 1 quelles que soient les entrées.
 
+#Etape 5
 
+#Dans relu() : si le score est négatif, Python choisit 0, 
+# sinon self.data
+
+# Q3 – Signaux pour (0, 1) avant apprentissage (étape 5.1)
+# Gauche | score = 0.6 * 0 - 0.6 * 1 - 0.1 = -0.7| après ReLU = 0
+# Droite | score = - 0.6 * 0 + 0.6 * 1 - 0.1 = 0.5 | après ReLU = 0.5
+
+gauche = Neurone(0.6, -0.6, -0.1)
+droite = Neurone(-0.6, 0.6, -0.1)
+sortie = Neurone(0.5, 0.5, 0.1)
+
+#Si on les recréait à chaque appel, on perdrait le poids et le
+# modifié pendant l'apprentissage.
+
+def reseau(x, y) :
+    left = gauche(x, y).relu()
+    right = droite(x, y).relu()
+    return sortie(left, right)
+
+assert isclose(reseau(0, 0).data, 0.10)
+assert isclose(reseau(0, 1).data, 0.35)
+assert isclose(reseau(1, 0).data, 0.35)
+assert isclose(reseau(1, 1).data, 0.10)
