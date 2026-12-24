@@ -111,3 +111,59 @@ assert isclose(reseau(0, 0).data, 0.10)
 assert isclose(reseau(0, 1).data, 0.35)
 assert isclose(reseau(1, 0).data, 0.35)
 assert isclose(reseau(1, 1).data, 0.10)
+
+#Etape 6
+
+exemples = [(0,0,0),(0,1,1),(1,0,1),(1,1,0)]
+
+def perte():
+    total = Value(0)
+    for i in exemples :
+        écart = reseau(i[0],i[1])-i[2]
+        écart_carré = écart**2
+        total += écart_carré
+    return total
+
+assert isclose(perte().data, 0.865)
+
+p = perte()
+p.backward()
+
+print(sortie.c.data, sortie.c.grad)
+
+def entraine(tours, pas) :
+    parametres = gauche.parametres() + droite.parametres() + sortie.parametres()
+    assert len(parametres) == 9
+    for i in range(tours):
+        for k in parametres:
+            k.grad = 0
+        p = perte()
+        p.backward()
+
+        for l in parametres:
+            l.data -= pas * l.grad
+
+entraine(100, 0)
+print("Perte pour 100 tours et pas 0 :", perte().data)
+
+entraine(1, 0.05)
+assert isclose(sortie.c.data, 0.21)
+
+entraine(99, 0.05)
+print("Perte pour 100 tours et pas 0.05 :", perte().data)
+assert perte().data < 0.001
+
+# Q4 – Pertes après 100 tours (étape 6.4)
+# Pas de 0    | perte = 0.8650000000000001
+# Pas de 0,05 | perte = 8.154278912260146e-06
+# Effet du pas nul sur les paramètres et la perte :
+# aucun effet car les paramètres ne sont pas modifiés 
+# quand le pas est nul.
+
+for i in exemples :
+    prediction = reseau(i[0], i[1]).data
+    print(i[0], i[1], prediction)
+
+predictions = [int(reseau(i[0], i[1]).data > 0.5) for i in exemples]
+
+print(predictions) #on retrouve bien [0, 1, 1, 0]
